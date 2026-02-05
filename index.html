@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Caesar Cipher Tool</title>
+
+<style>
+  :root {
+    --bg: #e0f7f5;
+    --card: #ffffff;
+    --text: #000;
+    --btn: #0aa;
+  }
+
+  body.dark {
+    --bg: #121212;
+    --card: #1f1f1f;
+    --text: #fff;
+    --btn: #00bcd4;
+  }
+
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  }
+
+  textarea, input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  button {
+    background: var(--btn);
+    border: none;
+    color: white;
+    cursor: pointer;
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+  }
+
+  th, td {
+    border: 1px solid #aaa;
+    padding: 5px;
+    text-align: center;
+  }
+
+  .toggle {
+    text-align: right;
+    cursor: pointer;
+    font-size: 14px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="toggle" onclick="toggleDark()">🌙 Dark Mode</div>
+
+  <h2>Caesar Cipher</h2>
+
+  <textarea id="text" placeholder="Enter text"></textarea>
+  <input type="number" id="key" placeholder="Enter key (e.g. 6)">
+
+  <div class="row">
+    <button onclick="process('encode')">Encode</button>
+    <button onclick="process('decode')">Decode</button>
+  </div>
+
+  <h3>Result:</h3>
+  <p id="result"></p>
+
+  <div id="tableArea"></div>
+</div>
+
+<script>
+function process(type) {
+  let text = document.getElementById("text").value.toUpperCase();
+  let key = parseInt(document.getElementById("key").value) || 0;
+  let result = "";
+
+  let table = `
+    <table>
+      <tr>
+        <th>Char</th>
+        <th>P</th>
+        <th>Calc</th>
+        <th>Mod 26</th>
+        <th>Result</th>
+      </tr>
+  `;
+
+  for (let ch of text) {
+
+    // ✅ SPACE HANDLING
+    if (ch === " ") {
+      result += " ";
+      table += `
+        <tr>
+          <td>SPACE</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>SPACE</td>
+        </tr>
+      `;
+      continue;
+    }
+
+    // ✅ LETTERS
+    if (ch >= 'A' && ch <= 'Z') {
+      let p = ch.charCodeAt(0) - 65;
+      let calc = type === 'encode' ? p + key : p - key;
+      let mod = (calc + 26) % 26;
+      let resChar = String.fromCharCode(mod + 65);
+
+      result += resChar;
+      table += `
+        <tr>
+          <td>${ch}</td>
+          <td>${p}</td>
+          <td>${calc}</td>
+          <td>${mod}</td>
+          <td>${resChar}</td>
+        </tr>
+      `;
+    }
+  }
+
+  table += "</table>";
+
+  document.getElementById("result").innerText = result;
+  document.getElementById("tableArea").innerHTML = table;
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
